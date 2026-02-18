@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Doctor - Sistema Hospitalario</title>
+  
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark shadow-sm">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">👨‍⚕️ Hospital Manager - Doctor</span>
+      <div class="navbar-text d-flex align-items-center gap-3">
+        <div>
+          <span id="userName" class="fw-bold">Doctor</span>
+          <small id="userRole" class="d-block text-light-50">DOCTOR</small>
+        </div>
+      </div>
+      <button class="btn btn-logout" id="logoutBtn">
+        <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+      </button>
+    </div>
+  </nav>
+
+  <!-- Contenedor de alertas -->
+  <div id="alertContainer" class="position-fixed top-0 end-0" style="z-index: 1050; padding: 20px; width: 100%; max-width: 500px;"></div>
+
+  <div class="dashboard-container">
+    <div class="container-fluid">
+      <!-- Header -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <h2 class="h3">Panel del Doctor</h2>
+          <p class="text-muted">Gestiona tu disponibilidad y citas asignadas</p>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="row mb-4">
+        <div class="col-lg-3 col-md-6">
+          <div class="stats-card">
+            <h3 id="totalAppointments">0</h3>
+            <p>Total de Citas</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="stats-card warning">
+            <h3 id="pendingAppointments">0</h3>
+            <p>Citas Pendientes</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="stats-card success">
+            <h3 id="confirmedAppointments">0</h3>
+            <p>Citas Confirmadas</p>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="stats-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <h3 id="completedAppointments">0</h3>
+            <p>Citas Completadas</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="availability-tab" type="button" role="tab" 
+                  data-bs-toggle="tab" data-bs-target="#availability" aria-selected="true">
+            Mi Disponibilidad
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="appointments-tab" type="button" role="tab" 
+                  data-bs-toggle="tab" data-bs-target="#appointments" aria-selected="false">
+            Mis Citas
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- TAB: DISPONIBILIDAD -->
+        <div class="tab-pane fade show active" id="availability" role="tabpanel">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>Registro de Disponibilidad</span>
+              <button class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addAvailabilityModal">
+                <i class="bi bi-plus-circle"></i> Agregar Disponibilidad
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive" id="availabilityTableContainer">
+                <table class="table" id="availabilityTable">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Hora Inicio</th>
+                      <th>Hora Fin</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="availabilityTableBody">
+                    <!-- Datos cargados dinámicamente -->
+                  </tbody>
+                </table>
+              </div>
+              <div id="emptyAvailability" class="empty-state" style="display: none;">
+                <div class="empty-state-icon">📅</div>
+                <p>No has registrado disponibilidad</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: CITAS -->
+        <div class="tab-pane fade" id="appointments" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              Mis Citas Asignadas
+            </div>
+            <div class="card-body">
+              <!-- Filtros -->
+              <div class="mb-3">
+                <label for="appointmentFilter" class="form-label">Filtrar por estado:</label>
+                <select class="form-select" id="appointmentFilter">
+                  <option value="">Todas las citas</option>
+                  <option value="pendiente">Pendientes</option>
+                  <option value="confirmada">Confirmadas</option>
+                  <option value="atendida">Atendidas</option>
+                  <option value="cancelada">Canceladas</option>
+                </select>
+              </div>
+
+              <div class="table-responsive" id="appointmentsTableContainer">
+                <table class="table" id="appointmentsTable">
+                  <thead>
+                    <tr>
+                      <th>Fecha y Hora</th>
+                      <th>Paciente</th>
+                      <th>Motivo</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appointmentsTableBody">
+                    <!-- Datos cargados dinámicamente -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div id="emptyAppointments" class="empty-state" style="display: none;">
+                <div class="empty-state-icon">📋</div>
+                <p>No tienes citas asignadas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Agregar Disponibilidad -->
+  <div class="modal fade" id="addAvailabilityModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Agregar Disponibilidad</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="addAvailabilityForm">
+          <div class="modal-body">
+            <div class="form-group mb-3">
+              <label for="availabilityDate" class="form-label">Fecha</label>
+              <input type="date" class="form-control" id="availabilityDate" required>
+            </div>
+            <div class="form-group mb-3">
+              <label for="availabilityStartTime" class="form-label">Hora de Inicio</label>
+              <input type="time" class="form-control" id="availabilityStartTime" required>
+            </div>
+            <div class="form-group mb-3">
+              <label for="availabilityEndTime" class="form-label">Hora de Fin</label>
+              <input type="time" class="form-control" id="availabilityEndTime" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Acción sobre Cita -->
+  <div class="modal fade" id="appointmentActionModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Acción en Cita</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="appointmentActionForm">
+          <div class="modal-body">
+            <div class="form-group mb-3">
+              <label for="appointmentAction" class="form-label">Selecciona la acción:</label>
+              <select class="form-select" id="appointmentAction" required>
+                <option value="">Selecciona una acción</option>
+                <option value="confirm">Confirmar Cita</option>
+                <option value="complete">Marcar como Atendida</option>
+              </select>
+            </div>
+            <div class="form-group mb-3" id="notesGroup" style="display: none;">
+              <label for="appointmentNotes" class="form-label">Notas (Opcional)</label>
+              <textarea class="form-control" id="appointmentNotes" rows="3" 
+                        placeholder="Observaciones de la consulta"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+  <script src="../js/doctor.js"></script>
+  <script src="../js/patient.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/doctor-controller.js"></script>
+  <script>
+    // Inicializar cuando el DOM esté listo
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('Doctor Dashboard inicializado');
+      const doctorController = new DoctorController();
+    });
+  </script>
+</body>
+</html>
